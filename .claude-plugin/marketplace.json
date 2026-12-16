@@ -1,0 +1,14 @@
+{
+  "name": "tracesplit-marketplace",
+  "description": "Marketplace for tracesplit, which finds where OpenTelemetry traces break between Go services.",
+  "owner": {
+    "name": "Giulliano Macedo"
+  },
+  "plugins": [
+    {
+      "name": "tracesplit",
+      "source": "./plugin",
+      "description": "Find where OpenTelemetry traces break between Go services: no global propagator, propagators that share no format, HTTP and gRPC clients and servers without otelhttp or otelgrpc, ServeMux routes left unwrapped, and requests built without the caller's context."
+    }
+  ]
+}

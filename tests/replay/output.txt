@@ -1,0 +1,38 @@
+storefront  downstream       request    expected  result
+shop        fixed/inventory  /product   split     split
+    PLAIN-CLIENT (http.Get): 1 storefront spans, 2 inventory spans, 2 of them outside the storefront's trace, 2 trace IDs in all
+shop        fixed/inventory  /cart      split     split
+    PLAIN-CLIENT (client without otelhttp): 1 storefront spans, 2 inventory spans, 2 of them outside the storefront's trace, 2 trace IDs in all
+shop        fixed/billing    /checkout  split     split
+    NO-CONTEXT (http.NewRequest): 2 storefront spans, 2 billing spans, 2 of them outside the storefront's trace, 2 trace IDs in all
+shop        fixed/ledger     /balance   split     split
+    PLAIN-GRPC-CLIENT: 1 storefront spans, 2 ledger spans, 2 of them outside the storefront's trace, 2 trace IDs in all
+fixed       shop/inventory   /reserve   split     split
+    PLAIN-ROUTE: 2 storefront spans, 1 inventory spans, 1 of them outside the storefront's trace, 2 trace IDs in all
+fixed       shop/billing     /checkout  split     split
+    NO-PROPAGATOR: 2 storefront spans, 2 billing spans, 2 of them outside the storefront's trace, 2 trace IDs in all
+fixed       shop/shipping    /ship      split     split
+    PLAIN-SERVER: 2 storefront spans, 1 shipping spans, 1 of them outside the storefront's trace, 2 trace IDs in all
+fixed       shop/ledger      /balance   split     split
+    PLAIN-GRPC-SERVER: 2 storefront spans, 1 ledger spans, 1 of them outside the storefront's trace, 2 trace IDs in all
+fixed       shop/search      /search    split     split
+    MISMATCH (b3 only): 2 storefront spans, 2 search spans, 2 of them outside the storefront's trace, 2 trace IDs in all
+fixed       shop/reviews     /reviews   split     split
+    NO-TRACE-FORMAT (baggage only): 2 storefront spans, 2 reviews spans, 2 of them outside the storefront's trace, 2 trace IDs in all
+fixed       fixed/inventory  /product   whole     whole
+    control: 2 storefront spans, 2 inventory spans, 0 of them outside the storefront's trace, 1 trace IDs in all
+fixed       fixed/inventory  /cart      whole     whole
+    control: 2 storefront spans, 2 inventory spans, 0 of them outside the storefront's trace, 1 trace IDs in all
+fixed       fixed/billing    /checkout  whole     whole
+    control: 2 storefront spans, 2 billing spans, 0 of them outside the storefront's trace, 1 trace IDs in all
+fixed       fixed/ledger     /balance   whole     whole
+    control: 2 storefront spans, 2 ledger spans, 0 of them outside the storefront's trace, 1 trace IDs in all
+fixed       fixed/inventory  /reserve   whole     whole
+    control: 2 storefront spans, 2 inventory spans, 0 of them outside the storefront's trace, 1 trace IDs in all
+fixed       fixed/shipping   /ship      whole     whole
+    control: 2 storefront spans, 2 shipping spans, 0 of them outside the storefront's trace, 1 trace IDs in all
+fixed       fixed/search     /search    whole     whole
+    control: 2 storefront spans, 2 search spans, 0 of them outside the storefront's trace, 1 trace IDs in all
+fixed       fixed/reviews    /reviews   whole     whole
+    control: 2 storefront spans, 2 reviews spans, 0 of them outside the storefront's trace, 1 trace IDs in all
+all 18 scenarios behaved as expected
