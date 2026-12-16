@@ -29,6 +29,28 @@ Or as a CLI with Go 1.22 or newer. It has no dependencies:
 
 Pass directories, not package patterns: `tracesplit .` reads the module in the current directory, and `tracesplit ./cmd/api` reads the whole module and reports only that program. From a clone, use `go run ./plugin/scripts DIR`, or `sh plugin/scripts/run.sh DIR` from any folder.
 
+### Check pull requests with GitHub Actions
+
+For a Go module at the repository root, save this as `.github/workflows/tracesplit.yml`:
+
+```yaml
+name: tracesplit
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  tracesplit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version: stable
+      - run: go run github.com/GillMacedo/tracesplit/plugin/scripts@v0.1.0 -fail .
+```
+
+With `-fail`, findings fail the job. Exit 3 means tracesplit couldn't read or trust the input. That should fail the job too. `go run` reports either failure as exit 1.
+
 ## Example
 
 `examples/shop` is a made-up set of seven services with one mistake each. `examples/fixed` is the same services corrected. All fourteen are real programs that build against OpenTelemetry Go v1.48.0, otelhttp and otelgrpc v0.73.0 and grpc-go v1.86.0.
